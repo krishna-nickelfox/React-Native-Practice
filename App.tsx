@@ -1,24 +1,29 @@
 import * as React from 'react';
-import { View, Text } from 'react-native';
-import { createStaticNavigation } from '@react-navigation/native';
+import { StatusBar } from 'react-native'; 
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import HomeScreen from './screens/HomeScreen';
+import { NavigationContainer } from '@react-navigation/native';
+import AddNoteScreen from './screens/AddNoteScreen';
+import ToastManager from 'toastify-react-native'
 
-function HomeScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Home Screen</Text>
-    </View>
-  );
-}
 
-const RootStack = createNativeStackNavigator({
-  screens: {
-    Home: HomeScreen,
-  },
-});
-
-const Navigation = createStaticNavigation(RootStack);
+const Stack = createNativeStackNavigator()
+ 
 
 export default function App() {
-  return <Navigation />;
+  return <>
+  <ToastManager/>
+  <StatusBar backgroundColor={'transparant'} translucent barStyle={'dark-content'} />
+  <NavigationContainer>
+    <Stack.Navigator>
+      <Stack.Screen name='Home' component={HomeScreen} options={{
+        headerShown:false
+      }} />
+
+      <Stack.Screen name='AddNote' component={AddNoteScreen} options={{
+        headerShown:false
+      }} />
+    </Stack.Navigator>
+  </NavigationContainer>
+  </>;
 }
