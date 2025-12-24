@@ -1,67 +1,85 @@
-import { LocalStorage } from "../utils/localStorage"
-import { InputNote, Note } from "../models/Notes"
+
+import { InputNote, Note, NoteModel } from "../models/Notes"
 import {v4 as uuid} from 'uuid'
+import { database } from "../models/index.native"
 class NoteService {
-  private notes: Note[] = []
-  private notes_key = "notes_db"
+  private notes: NoteModel[] = [] 
   private initialized = false
+
+  private  notesCollection = database.get<NoteModel>('notes')
+
 
   initlize = async () => {
     if (this.initialized) return
 
-    const notes_db =
-      (await LocalStorage.getItem(this.notes_key)) || "[]"
 
-    this.notes = JSON.parse(notes_db)
+    
+     this.notesCollection
+    .query()
+    .observe()
+    .subscribe(item=>{
+      this.notes = item
+    })
+
+
     this.initialized = true
   }
 
-  addNote = async (note: InputNote) => {
-    await this.initlize()
+  addNote = async (data: InputNote) => {
+
 
     const newNote: Note = {
-      ...note,
+      ...data,
       id: uuid(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      created_at: Date.now(),
+      updated_at: Date.now(),
     }
 
-    this.notes.push(newNote)
-    await LocalStorage.setItem(
-      this.notes_key,
-      JSON.stringify(this.notes)
-    )
+
+    await database.write(async()=>{
+    
+     await database.get<NoteModel>('notes').create(note=>{
+        note.title= newNote.title
+        note._raw.id =newNote.id
+        note.description= newNote.description
+        note.created_at= newNote.created_at
+        note.updated_at= newNote.updated_at
+      }) 
+    })
   }
 
-  getSnapShot = async (): Promise<Note[]> => {
-    await this.initlize()
-    return [...this.notes] // immutable copy
-  }
+  // getSnapShot = async (): Promise<Note[]> => {
+  //   this.initlize()
+  //   return [...this.notes] // immutable copy
+  // }
 
   async deleteNote(id:string){
 
-    this.initlize()
 
-    this.notes = this.notes.filter((cur,i)=>cur.id != id)
-    
+    database.write(async()=>{
+   const note=  await this.notesCollection.find(id)
+      await note.markAsDeleted()
+    })
+ 
   }
 
     async updateNote(id:string,note:InputNote){
 
-      console.log(id,note);
-      
-    this.initlize()
+      database.write(async()=>{
+        const data = await this.notesCollection.find(id)
+       
 
-    this.notes = this.notes.map((cur,i)=>{
-      if(cur.id==id){
-        
-        return {
-          ...cur,
-          ...note
-        }
-      }
-      return cur
-    })
+           data.update(record => {
+          record.title = note.title,
+          record.description = note.description,
+          record.isComplete = note.isComplete || false,
+            record.updated_at = Date.now()
+        })
+
+      })
+
+
+     
     
   }
 

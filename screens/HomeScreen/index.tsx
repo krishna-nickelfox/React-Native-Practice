@@ -1,32 +1,51 @@
-import {  ActivityIndicator, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { Theme } from '../../src/utils/theme'
 import Card from './components/Card'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Icon from 'react-native-vector-icons/AntDesign'
-import { useNavigation } from '@react-navigation/native' 
-import { useNotes } from '../../src/store/useNotes'
+import Icon2 from 'react-native-vector-icons/EvilIcons'
 
+import { useNavigation } from '@react-navigation/native' 
+import { useNotes } from '../../src/store/useNotes' 
 const HomeScreen = () => {
 
     const navigation = useNavigation<any>()
 const [refreshing, setRefreshing] = useState(false)
 
+const [input,setInput] = useState('')
      const {loadNotes,notes}= useNotes()
 
 const onRefresh = async () => {
   setRefreshing(true)
-  await loadNotes()
+  await loadNotes(input)
   setRefreshing(false)
 }
      useEffect(()=>{
-        loadNotes()
-     },[])
+        loadNotes(input)
+     },[input])
 
 
   return (
-   <SafeAreaView style={styles.content}>
+   <SafeAreaView  style={styles.content}>
  
+
+          <View style={styles.searchSection}>
+              <View style={styles.searchContainer}>
+                <TextInput  
+
+                value={input}
+                onChangeText={(val)=>{
+                    setInput(val)
+                }}
+
+                placeholder='Search Something....'
+                style={styles.searchInput}
+                />
+                <Icon2 style={styles.searchIcon} name='search' size={Theme.scale(20)} />
+            </View>
+          </View>
+
 
     {
         notes.length<=0 && <>
@@ -46,7 +65,14 @@ const onRefresh = async () => {
     }
 
     
-          <FlatList
+         <FlatList
+
+        ListHeaderComponent={()=>{
+            return <>
+          
+            </>
+        }}
+
         onRefresh={onRefresh}
           refreshing={refreshing}
           renderItem={({ item ,index})=><Card  data = {item} key={item.id} />}
@@ -95,5 +121,30 @@ const styles = StyleSheet.create({
         position:'absolute',
         bottom: Theme.scale(50),
         right: Theme.scale(30)
+    },
+    searchContainer:{
+        flexDirection:'row',
+        width:'100%',
+        justifyContent:'center',
+        paddingHorizontal: Theme.scale(10),
+        borderWidth:1,
+        alignItems:'center',
+        marginBottom:20,
+        borderRadius: Theme.scale(10),
+        margin:'auto'
+        
+    },
+    searchInput:{
+        width:'100%',
+        paddingVertical: Theme.scale(8),
+        fontStyle:'italic',
+        paddingHorizontal: Theme.scale(10),
+
+    },
+    searchIcon:{
+        // marginRight: Theme.scale(20)
+    },
+    searchSection:{
+        paddingHorizontal: Theme.scale(20)
     }
 })

@@ -4,21 +4,27 @@ import { Theme } from '../../../src/utils/theme'
 import Icon from 'react-native-vector-icons/AntDesign' 
 import { Note } from '../../../src/models/Notes'
 import { useNotes } from '../../../src/store/useNotes'
-import UpdateModel from './UpdateModel'
-import { Toast } from 'toastify-react-native'
+import UpdateModel from './UpdateModel' 
+import moment from 'moment'
+import { useToast } from '../../../src/store/useToast'
 const Card = ({data}:{
   data:Note
 }) => {
   const [visiable,setVisible] = useState(false)
  
   const {deleteNote} = useNotes()
+  const {show} = useToast()
 
   return (
    <>
    
     <View style={styles.card}>
-      <Text style={styles.title}>{data.title}</Text>
+      <Text style={[
+        styles.title,
+        data.isComplete && styles.completeText
+      ]}>{data.title}</Text>
       <Text style={styles.description}>{data.description}</Text>
+      <Text style={styles.updateText}>{moment(data.updated_at).format("LLL")}</Text>
       <View style={styles.buttonsContainer}>
 
         <TouchableOpacity 
@@ -31,7 +37,7 @@ const Card = ({data}:{
            <TouchableOpacity  
   onPress={()=>{
     deleteNote(data.id)
-    Toast.success("Note Deleted","bottom")
+    show("Note Deleted !","success")
   }}
 style={styles.deleteIcon}
         >
@@ -69,6 +75,10 @@ const styles = StyleSheet.create({
       fontSize:Theme.scale(16),
       paddingVertical: Theme.scale(2)
     },
+    updateText:{
+      fontSize: Theme.scale(14),
+      color: Theme.colors.gray
+    },
     buttonsContainer:{
       width:'100%',
       justifyContent:'flex-end',
@@ -94,5 +104,10 @@ const styles = StyleSheet.create({
       alignItems:'center',
       borderRadius: Theme.scale(24),
       padding:Theme.scale(2)
+    },
+    completeText:{
+      textDecorationLine:'line-through',
+      color: Theme.colors.delete,
+      fontWeight:'800'
     }
 })

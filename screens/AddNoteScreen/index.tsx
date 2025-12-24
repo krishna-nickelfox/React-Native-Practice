@@ -3,16 +3,16 @@ import React from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Theme } from '../../src/utils/theme'
 import { ErrorMessage, Formik, FormikHelpers } from 'formik'
-import * as yup from 'yup'
-import { Toast } from 'toastify-react-native'
+import * as yup from 'yup' 
 import Icon from 'react-native-vector-icons/Ionicons'
-import { useNavigation } from '@react-navigation/native'
-import { noteService } from '../../src/service/Notes.service'
+import { useNavigation } from '@react-navigation/native' 
 import { InputNote } from '../../src/models/Notes'
 import { useNotes } from '../../src/store/useNotes'
+import { useToast } from '../../src/store/useToast'
 const {colors,scale} = Theme
 const AddNoteScreen = () => {
     const navigation = useNavigation<any>()
+    const {show} = useToast()
  
     const {addNote} = useNotes()
 
@@ -24,8 +24,7 @@ const AddNoteScreen = () => {
     const onSubmitHandler = async(value:InputNote,helpers:FormikHelpers<InputNote>)=>{
         try {
           await  addNote(value)
-            Toast.success("Note Added",'bottom')
-            console.log("form submit")
+           show('Note Added','success')
             helpers.resetForm()
             navigation.replace("Home")
         } catch (error) {

@@ -12,14 +12,15 @@ import {
 import { Theme } from '../../../src/utils/theme'
 import { ErrorMessage, Formik, FormikHelpers } from 'formik'
 import { useNotes } from '../../../src/store/useNotes'
-import { InputNote } from '../../../src/models/Notes'
-import { Toast } from 'toastify-react-native'
+import { InputNote } from '../../../src/models/Notes' 
 import * as yup from 'yup'
+import { useToast } from '../../../src/store/useToast'
 const {colors,scale} = Theme
 const UpdateModal = ({ visible, setVisible ,data}: any) => {
 
 
     const {updateNote} = useNotes()
+    const {show} = useToast()
 
      
     
@@ -32,10 +33,11 @@ const UpdateModal = ({ visible, setVisible ,data}: any) => {
         const onSubmitHandler = async(value:InputNote,helpers:FormikHelpers<InputNote>)=>{
             try { 
                 updateNote(data.id,value)
-                Toast.success("Note Updated",'bottom')  
+                show("Note Updated",'success')  
                 setVisible(false)
-            } catch (error) {
-                console.log(error);
+            } catch (error:any) {
+                show(error.message,'error')  
+
                 
             }
         }
